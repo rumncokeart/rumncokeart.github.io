@@ -1377,6 +1377,29 @@ select {
   max-height: 360px;
 }
 
+.post-figure.is-feature img {
+  width: 100%;
+  max-height: none;
+  display: block;
+}
+
+.post-figure.is-art-full {
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  width: 100vw;
+  max-width: 100vw;
+  padding: 0 max(var(--space), calc((100vw - 680px) / 2));
+  box-sizing: border-box;
+}
+
+.post-figure.is-art-full img {
+  width: 100%;
+  max-height: min(85vh, 900px);
+  object-fit: contain;
+  object-position: center;
+  background: #f7f4ef;
+}
+
 .post-figure figcaption {
   margin-top: 0.6rem;
   font-size: 0.82rem;
