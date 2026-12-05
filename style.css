@@ -1427,7 +1427,19 @@ select {
 }
 
 .post-with-media > .post-copy {
-  text-align: center;
+  text-align: justify;
+  text-align-last: start;
+  text-justify: inter-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
+.post-with-media > .post-copy p {
+  text-align: justify;
+  text-align-last: start;
+  text-justify: inter-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
 }
 
 .post-with-media > .post-copy > p:last-child {
