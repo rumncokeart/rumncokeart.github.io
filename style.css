@@ -1384,20 +1384,21 @@ select {
 }
 
 .post-figure.is-art-full {
-  margin-left: calc(50% - 50vw);
-  margin-right: calc(50% - 50vw);
-  width: 100vw;
-  max-width: 100vw;
-  padding: 0 max(var(--space), calc((100vw - 680px) / 2));
-  box-sizing: border-box;
+  margin: 1.75rem 0 0.5rem;
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
 }
 
 .post-figure.is-art-full img {
-  width: 100%;
+  display: block;
+  width: auto;
+  max-width: 100%;
   max-height: min(85vh, 900px);
+  margin: 0 auto;
   object-fit: contain;
   object-position: center;
-  background: #f7f4ef;
+  background: transparent;
 }
 
 .post-figure figcaption {
