@@ -1422,6 +1422,10 @@ select {
   grid-template-columns: minmax(10.5rem, 38%) minmax(0, 1fr);
 }
 
+.post-with-media.is-media-right {
+  grid-template-columns: minmax(0, 1fr) minmax(10.5rem, 40%);
+}
+
 .post-with-media > .post-copy {
   text-align: center;
 }
@@ -1454,7 +1458,8 @@ select {
 
 @media (max-width: 700px) {
   .post-with-media,
-  .post-with-media.is-media-left {
+  .post-with-media.is-media-left,
+  .post-with-media.is-media-right {
     grid-template-columns: 1fr;
   }
 
