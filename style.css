@@ -1414,8 +1414,16 @@ select {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(10.5rem, 40%);
   gap: 1rem 1.4rem;
-  align-items: start;
+  align-items: center;
   margin: 0 0 1.75rem;
+}
+
+.post-with-media.is-media-left {
+  grid-template-columns: minmax(10.5rem, 38%) minmax(0, 1fr);
+}
+
+.post-with-media > .post-copy {
+  text-align: center;
 }
 
 .post-with-media > .post-copy > p:last-child {
@@ -1435,23 +1443,24 @@ select {
 .post-with-media .post-figure.is-portrait img,
 .post-with-media .post-figure.is-small img {
   width: 100%;
-  max-height: 420px;
+  max-height: 520px;
   object-fit: cover;
   margin: 0;
 }
 
 .post-with-media .post-figure figcaption {
-  text-align: left;
+  text-align: center;
 }
 
 @media (max-width: 700px) {
-  .post-with-media {
+  .post-with-media,
+  .post-with-media.is-media-left {
     grid-template-columns: 1fr;
   }
 
   .post-with-media .post-figure.is-portrait img,
   .post-with-media .post-figure.is-small img {
-    max-height: 520px;
+    max-height: 560px;
     object-fit: contain;
   }
 }
