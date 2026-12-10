@@ -170,12 +170,10 @@
     el.textContent = contactEmail;
   });
 
-  /* Contact form enhancement */
+  /* Contact form: classic FormSubmit HTML POST (AJAX blocked by Cloudflare CORS) */
   const form = document.querySelector('.contact-form');
   if (form) {
     const status = form.querySelector('.form-status');
-    const submitBtn = form.querySelector('[type="submit"]');
-    const endpoint = `https://formsubmit.co/ajax/${contactEmail}`;
 
     const setStatus = (msg, isError) => {
       if (!status) return;
@@ -197,7 +195,7 @@
     };
     newHumanCheck();
 
-    form.addEventListener('submit', async (event) => {
+    form.addEventListener('submit', (event) => {
       event.preventDefault();
 
       if (humanInput && parseInt(humanInput.value, 10) !== humanAnswer) {
@@ -207,33 +205,12 @@
         return;
       }
 
-      setStatus('Sending…', false);
-      if (submitBtn) submitBtn.disabled = true;
+      // Disable the human-check field so it is not posted to FormSubmit
+      if (humanInput) humanInput.disabled = true;
 
-      try {
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { Accept: 'application/json' },
-          body: new FormData(form),
-        });
-        const data = await res.json().catch(() => ({}));
-        const ok = res.ok && String(data.success) === 'true';
-
-        if (ok) {
-          form.reset();
-          newHumanCheck();
-          setStatus('Thank you. Your message is on its way.', false);
-        } else if (data.message) {
-          // e.g. the one-time "please activate this form" notice
-          setStatus(data.message, true);
-        } else {
-          throw new Error('submit failed');
-        }
-      } catch (err) {
-        setStatus(`Something went wrong. Please email ${contactEmail} directly.`, true);
-      } finally {
-        if (submitBtn) submitBtn.disabled = false;
-      }
+      const email = ['rumshenoy', 'gmail.com'].join('@');
+      form.action = `https://formsubmit.co/${email}`;
+      form.submit();
     });
   }
 })();

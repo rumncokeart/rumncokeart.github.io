@@ -23,4 +23,4 @@ Then visit `http://localhost:8080`.
 
 ## Contact form
 
-The contact page uses [FormSubmit](https://formsubmit.co/) to deliver messages to the studio email. The first submission may require a one-time email confirmation from FormSubmit.
+The contact page uses a classic [FormSubmit](https://formsubmit.co/) HTML POST (not AJAX, which Cloudflare CORS blocks) to deliver messages to the studio email. The first submission may require a one-time email confirmation from FormSubmit.
