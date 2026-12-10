@@ -170,11 +170,13 @@
     el.textContent = contactEmail;
   });
 
-  /* Contact form: validate human check, show Sending state, native FormSubmit post */
+  /* Contact form: Web3Forms AJAX, then redirect to thank-you.html */
   const form = document.querySelector('.contact-form');
   if (form) {
     const status = form.querySelector('.form-status');
     const submitBtn = form.querySelector('[type="submit"]');
+    const accessKey =
+      (window.RAMYA_CONTACT && window.RAMYA_CONTACT.web3formsAccessKey) || '';
 
     const setStatus = (msg, isError) => {
       if (!status) return;
@@ -196,37 +198,32 @@
     };
     newHumanCheck();
 
-    const ensureHidden = (name, value) => {
-      let input = form.querySelector(`input[name="${name}"]`);
-      if (!input) {
-        input = document.createElement('input');
-        input.type = 'hidden';
-        input.name = name;
-        form.appendChild(input);
-      }
-      input.value = value;
-    };
-
-    const showSending = () => {
+    const showSending = (on) => {
       let panel = form.querySelector('.form-sending');
-      if (!panel) {
+      if (on && !panel) {
         panel = document.createElement('div');
         panel.className = 'form-sending';
         panel.setAttribute('role', 'status');
-        panel.setAttribute('aria-live', 'polite');
+        panel.setAttribute('aria-live', 'assertive');
         panel.innerHTML = `
           <p class="section-kicker">Sending</p>
           <h2>Sending your message…</h2>
-          <p>Stay on this page — you’ll be taken to a confirmation screen when it’s gone.</p>
+          <p>One moment — you’ll land on a confirmation page when it’s gone.</p>
         `;
         form.appendChild(panel);
       }
-      form.classList.add('is-sending');
-      if (submitBtn) submitBtn.disabled = true;
-      if (humanInput) humanInput.disabled = true;
+      form.classList.toggle('is-sending', on);
+      if (panel) panel.hidden = !on;
     };
 
-    form.addEventListener('submit', (event) => {
+    const unlockForm = () => {
+      showSending(false);
+      if (humanInput) humanInput.disabled = false;
+      if (submitBtn) submitBtn.disabled = false;
+      newHumanCheck();
+    };
+
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
 
       if (humanInput && parseInt(humanInput.value, 10) !== humanAnswer) {
@@ -236,15 +233,54 @@
         return;
       }
 
-      ensureHidden('_subject', 'New inquiry from ramyashenoy.art');
-      ensureHidden('_captcha', 'false');
-      ensureHidden('_template', 'table');
-      ensureHidden('_next', 'https://www.ramyashenoy.art/thank-you.html');
+      if (!accessKey) {
+        setStatus(
+          `Form is being upgraded. Please email ${contactEmail} directly for now.`,
+          true
+        );
+        return;
+      }
 
-      showSending();
-      form.action = `https://formsubmit.co/${contactEmail}`;
-      form.method = 'POST';
-      HTMLFormElement.prototype.submit.call(form);
+      const name = (form.querySelector('#name')?.value || '').trim();
+      const email = (form.querySelector('#email')?.value || '').trim();
+      const interest = (form.querySelector('#interest')?.value || '').trim();
+      const message = (form.querySelector('#message')?.value || '').trim();
+
+      if (humanInput) humanInput.disabled = true;
+      if (submitBtn) submitBtn.disabled = true;
+      setStatus('', false);
+      showSending(true);
+
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            access_key: accessKey,
+            subject: `Inquiry from ramyashenoy.art — ${interest || 'Hello'}`,
+            from_name: name || 'Website visitor',
+            name,
+            email,
+            interest,
+            message,
+            botcheck: '',
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.success !== true) {
+          throw new Error(data.message || 'submit failed');
+        }
+        window.location.assign('thank-you.html');
+      } catch (err) {
+        unlockForm();
+        setStatus(
+          `Something went wrong. Please email ${contactEmail} directly.`,
+          true
+        );
+      }
     });
   }
 })();

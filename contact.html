@@ -90,12 +90,6 @@
             action="#"
             method="POST"
           >
-            <input type="hidden" name="_subject" value="New inquiry from ramyashenoy.art"/>
-            <input type="hidden" name="_captcha" value="false"/>
-            <input type="hidden" name="_template" value="table"/>
-            <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off"/>
-            <input type="hidden" name="_next" value="https://www.ramyashenoy.art/thank-you.html"/>
-
             <div class="form-row">
               <div class="field">
                 <label for="name">Name</label>
@@ -129,6 +123,8 @@
               <input id="human-check" type="text" inputmode="numeric" autocomplete="off" required placeholder="Type the answer"/>
             </div>
 
+            <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true"/>
+
             <p class="form-note">I’ll get your note in my inbox and reply as soon as I can.</p>
             <p class="form-status" aria-live="polite"></p>
             <button class="btn btn-solid" type="submit">Send message</button>
@@ -148,6 +144,7 @@
     </div>
   </footer>
 
+  <script src="contact-config.js"></script>
   <script src="main.js"></script>
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();

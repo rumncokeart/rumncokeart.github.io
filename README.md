@@ -23,4 +23,6 @@ Then visit `http://localhost:8080`.
 
 ## Contact form
 
-The contact page posts through [FormSubmit](https://formsubmit.co/) to the studio inbox. On submit, the page shows a **Sending** state, then FormSubmit redirects to `thank-you.html`. The first submission may need a one-time FormSubmit activation email.
+The contact page sends through [Web3Forms](https://web3forms.com/) (browser AJAX). On submit it shows a “Sending…” state, then redirects to `thank-you.html`.
+
+Set the public access key in `contact-config.js` (`window.RAMYA_CONTACT.web3formsAccessKey`). Create a free key at https://web3forms.com using the studio email.
