@@ -200,20 +200,24 @@
 
     const showSending = (on) => {
       let panel = form.querySelector('.form-sending');
-      if (on && !panel) {
-        panel = document.createElement('div');
-        panel.className = 'form-sending';
-        panel.setAttribute('role', 'status');
-        panel.setAttribute('aria-live', 'assertive');
-        panel.innerHTML = `
-          <p class="section-kicker">Sending</p>
-          <h2>Sending your message…</h2>
-          <p>One moment — you’ll land on a confirmation page when it’s gone.</p>
-        `;
-        form.appendChild(panel);
+      if (on) {
+        if (!panel) {
+          panel = document.createElement('div');
+          panel.className = 'form-sending';
+          panel.setAttribute('role', 'status');
+          panel.setAttribute('aria-live', 'assertive');
+          panel.innerHTML = `
+            <p class="section-kicker">Sending</p>
+            <h2>Sending your message…</h2>
+            <p>One moment — you’ll land on a confirmation page when it’s gone.</p>
+          `;
+          form.appendChild(panel);
+        }
+        form.classList.add('is-sending');
+      } else {
+        form.classList.remove('is-sending');
+        if (panel) panel.remove();
       }
-      form.classList.toggle('is-sending', on);
-      if (panel) panel.hidden = !on;
     };
 
     const unlockForm = () => {
