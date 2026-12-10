@@ -94,7 +94,7 @@
             <input type="hidden" name="_captcha" value="false"/>
             <input type="hidden" name="_template" value="table"/>
             <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off"/>
-            <input type="hidden" name="_next" value="https://www.ramyashenoy.art/contact.html?sent=1"/>
+            <input type="hidden" name="_next" value="https://www.ramyashenoy.art/thank-you.html"/>
 
             <div class="form-row">
               <div class="field">
@@ -129,7 +129,7 @@
               <input id="human-check" type="text" inputmode="numeric" autocomplete="off" required placeholder="Type the answer"/>
             </div>
 
-            <p class="form-note">Your message comes straight to my inbox. I’ll reply as soon as I can.</p>
+            <p class="form-note">I’ll get your note in my inbox and reply as soon as I can.</p>
             <p class="form-status" aria-live="polite"></p>
             <button class="btn btn-solid" type="submit">Send message</button>
           </form>
@@ -151,11 +151,6 @@
   <script src="main.js"></script>
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('sent') === '1') {
-      const status = document.querySelector('.form-status');
-      if (status) status.textContent = 'Thank you. Your message is on its way.';
-    }
   </script>
 </body>
 </html>

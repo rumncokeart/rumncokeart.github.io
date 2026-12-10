@@ -170,10 +170,11 @@
     el.textContent = contactEmail;
   });
 
-  /* Contact form: classic FormSubmit HTML POST (AJAX blocked by Cloudflare CORS) */
+  /* Contact form: validate human check, show Sending state, native FormSubmit post */
   const form = document.querySelector('.contact-form');
   if (form) {
     const status = form.querySelector('.form-status');
+    const submitBtn = form.querySelector('[type="submit"]');
 
     const setStatus = (msg, isError) => {
       if (!status) return;
@@ -195,6 +196,36 @@
     };
     newHumanCheck();
 
+    const ensureHidden = (name, value) => {
+      let input = form.querySelector(`input[name="${name}"]`);
+      if (!input) {
+        input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = name;
+        form.appendChild(input);
+      }
+      input.value = value;
+    };
+
+    const showSending = () => {
+      let panel = form.querySelector('.form-sending');
+      if (!panel) {
+        panel = document.createElement('div');
+        panel.className = 'form-sending';
+        panel.setAttribute('role', 'status');
+        panel.setAttribute('aria-live', 'polite');
+        panel.innerHTML = `
+          <p class="section-kicker">Sending</p>
+          <h2>Sending your message…</h2>
+          <p>Stay on this page — you’ll be taken to a confirmation screen when it’s gone.</p>
+        `;
+        form.appendChild(panel);
+      }
+      form.classList.add('is-sending');
+      if (submitBtn) submitBtn.disabled = true;
+      if (humanInput) humanInput.disabled = true;
+    };
+
     form.addEventListener('submit', (event) => {
       event.preventDefault();
 
@@ -205,12 +236,15 @@
         return;
       }
 
-      // Disable the human-check field so it is not posted to FormSubmit
-      if (humanInput) humanInput.disabled = true;
+      ensureHidden('_subject', 'New inquiry from ramyashenoy.art');
+      ensureHidden('_captcha', 'false');
+      ensureHidden('_template', 'table');
+      ensureHidden('_next', 'https://www.ramyashenoy.art/thank-you.html');
 
-      const email = ['rumshenoy', 'gmail.com'].join('@');
-      form.action = `https://formsubmit.co/${email}`;
-      form.submit();
+      showSending();
+      form.action = `https://formsubmit.co/${contactEmail}`;
+      form.method = 'POST';
+      HTMLFormElement.prototype.submit.call(form);
     });
   }
 })();

@@ -720,8 +720,47 @@ select {
 }
 
 .contact-form {
+  position: relative;
   display: grid;
   gap: 1.1rem;
+}
+
+.contact-form.is-sending > :not(.form-sending) {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.form-sending {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  align-content: center;
+  gap: 0.75rem;
+  padding: 1.5rem 1.25rem;
+  background: rgba(19, 18, 16, 0.92);
+  border: 1px solid var(--line);
+  animation: form-done-in 0.55s var(--ease) both;
+}
+
+.form-sending .section-kicker {
+  margin: 0;
+}
+
+.form-sending h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 3.2vw, 2.5rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+}
+
+.form-sending p:last-child {
+  margin: 0;
+  max-width: 36ch;
+  color: var(--ink-soft);
+  font-size: 1.02rem;
 }
 
 .form-row {
@@ -791,6 +830,30 @@ select {
 
 .form-status.is-error {
   color: var(--rose);
+}
+
+.thank-you-section {
+  min-height: 74vh;
+  display: grid;
+  place-items: center;
+  padding: calc(5.5rem + var(--space)) var(--space) var(--space);
+}
+
+.thank-you-panel {
+  max-width: 640px;
+  text-align: center;
+  animation: form-done-in 0.7s var(--ease) both;
+}
+
+.thank-you-panel .section-lead {
+  margin: 0 auto 2.25rem;
+}
+
+.thank-you-actions {
+  display: flex;
+  gap: 0.8rem;
+  justify-content: center;
+  flex-wrap: wrap;
 }
 
 @media (min-width: 780px) {
@@ -1054,6 +1117,17 @@ select {
 }
 
 /* ---------- Animations ---------- */
+@keyframes form-done-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @keyframes riseIn {
   to {
     opacity: 1;
