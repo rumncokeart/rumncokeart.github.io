@@ -23,6 +23,6 @@ Then visit `http://localhost:8080`.
 
 ## Contact form
 
-The contact page sends through [Web3Forms](https://web3forms.com/) (browser AJAX). On submit it shows a “Sending…” state, then redirects to `thank-you.html`.
+The contact page sends through [Web3Forms](https://web3forms.com/) (browser AJAX). On submit it validates a real reply-to email (plus name/message substance, honeypot, and a math check), shows a “Sending…” state, then redirects to `thank-you.html`.
 
 Set the public access key in `contact-config.js` (`window.RAMYA_CONTACT.web3formsAccessKey`). Create a free key at https://web3forms.com using the studio email.

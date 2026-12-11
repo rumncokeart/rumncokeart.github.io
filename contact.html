@@ -93,11 +93,22 @@
             <div class="form-row">
               <div class="field">
                 <label for="name">Name</label>
-                <input id="name" name="name" type="text" required autocomplete="name" placeholder="Your name"/>
+                <input id="name" name="name" type="text" required minlength="2" maxlength="100" autocomplete="name" placeholder="Your name"/>
               </div>
               <div class="field">
                 <label for="email">Email</label>
-                <input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com"/>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  required
+                  maxlength="254"
+                  inputmode="email"
+                  autocomplete="email"
+                  spellcheck="false"
+                  placeholder="you@example.com"
+                  title="Use a real email address I can reply to"
+                />
               </div>
             </div>
 
@@ -115,7 +126,7 @@
 
             <div class="field">
               <label for="message">Message</label>
-              <textarea id="message" name="message" required placeholder="Tell me a little about the project, timeline, or question…"></textarea>
+              <textarea id="message" name="message" required minlength="20" maxlength="5000" placeholder="Tell me a little about the project, timeline, or question…"></textarea>
             </div>
 
             <div class="field">

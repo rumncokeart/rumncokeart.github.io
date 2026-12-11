@@ -175,14 +175,140 @@
   if (form) {
     const status = form.querySelector('.form-status');
     const submitBtn = form.querySelector('[type="submit"]');
+    const emailInput = form.querySelector('#email');
+    const nameInput = form.querySelector('#name');
+    const messageInput = form.querySelector('#message');
+    const interestInput = form.querySelector('#interest');
+    const honeypot = form.querySelector('input[name="botcheck"]');
     const accessKey =
       (window.RAMYA_CONTACT && window.RAMYA_CONTACT.web3formsAccessKey) || '';
+
+    // Common disposable / throwaway domains — block these at submit time
+    const blockedEmailDomains = new Set([
+      'mailinator.com',
+      'guerrillamail.com',
+      'guerrillamail.net',
+      'sharklasers.com',
+      'grr.la',
+      'tempmail.com',
+      'temp-mail.org',
+      'temp-mail.io',
+      '10minutemail.com',
+      '10minmail.com',
+      'yopmail.com',
+      'trashmail.com',
+      'discard.email',
+      'getnada.com',
+      'fakeinbox.com',
+      'mailnesia.com',
+      'maildrop.cc',
+      'throwawaymail.com',
+      'moakt.com',
+      'emailondeck.com',
+      'mintemail.com',
+      'mytemp.email',
+      'tmpmail.org',
+      'tmpmail.net',
+      'example.com',
+      'example.org',
+      'example.net',
+      'test.com',
+      'localhost',
+      'mailtest.com',
+      'email.com', // often abused as fake; keep if too aggressive? Actually email.com is a real service - REMOVE
+    ]);
+    blockedEmailDomains.delete('email.com');
+
+    const emailPattern =
+      /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i;
 
     const setStatus = (msg, isError) => {
       if (!status) return;
       status.textContent = msg;
       status.classList.toggle('is-error', !!isError);
     };
+
+    const setFieldInvalid = (el, invalid) => {
+      if (!el) return;
+      el.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+      el.classList.toggle('is-invalid', !!invalid);
+    };
+
+    const isValidEmail = (value) => {
+      const email = String(value || '').trim();
+      if (!email || email.length > 254 || /\s/.test(email)) return false;
+      if (!emailPattern.test(email)) return false;
+      const [local, domain] = email.split('@');
+      if (!local || !domain || local.length > 64) return false;
+      if (local.startsWith('.') || local.endsWith('.') || local.includes('..')) {
+        return false;
+      }
+      if (domain.includes('..') || domain.startsWith('-') || domain.endsWith('-')) {
+        return false;
+      }
+      const labels = domain.split('.');
+      const tld = labels[labels.length - 1];
+      if (!tld || tld.length < 2 || !/^[a-z]+$/i.test(tld)) return false;
+      if (blockedEmailDomains.has(domain.toLowerCase())) return false;
+      return true;
+    };
+
+    const validateFields = () => {
+      const name = (nameInput?.value || '').trim();
+      const email = (emailInput?.value || '').trim();
+      const interest = (interestInput?.value || '').trim();
+      const message = (messageInput?.value || '').trim();
+
+      setFieldInvalid(nameInput, false);
+      setFieldInvalid(emailInput, false);
+      setFieldInvalid(interestInput, false);
+      setFieldInvalid(messageInput, false);
+
+      if (name.length < 2 || !/[a-zA-Z\u00C0-\u024F]/.test(name)) {
+        setFieldInvalid(nameInput, true);
+        setStatus('Please enter your name.', true);
+        nameInput?.focus();
+        return null;
+      }
+
+      if (!isValidEmail(email)) {
+        setFieldInvalid(emailInput, true);
+        setStatus('Please enter a real email address I can reply to.', true);
+        emailInput?.focus();
+        return null;
+      }
+
+      if (!interest) {
+        setFieldInvalid(interestInput, true);
+        setStatus('Please choose what you’re writing about.', true);
+        interestInput?.focus();
+        return null;
+      }
+
+      if (message.length < 20) {
+        setFieldInvalid(messageInput, true);
+        setStatus('Please add a bit more detail to your message.', true);
+        messageInput?.focus();
+        return null;
+      }
+
+      return { name, email, interest, message };
+    };
+
+    emailInput?.addEventListener('blur', () => {
+      const value = (emailInput.value || '').trim();
+      if (!value) {
+        setFieldInvalid(emailInput, false);
+        return;
+      }
+      const ok = isValidEmail(value);
+      setFieldInvalid(emailInput, !ok);
+      if (!ok) {
+        setStatus('Please enter a real email address I can reply to.', true);
+      } else if (status?.classList.contains('is-error')) {
+        setStatus('', false);
+      }
+    });
 
     // Lightweight human check: a randomized arithmetic question
     const humanInput = form.querySelector('#human-check');
@@ -230,6 +356,15 @@
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
 
+      // Honeypot: bots that tick the hidden checkbox are dropped quietly
+      if (honeypot && honeypot.checked) {
+        window.location.assign('thank-you.html');
+        return;
+      }
+
+      const fields = validateFields();
+      if (!fields) return;
+
       if (humanInput && parseInt(humanInput.value, 10) !== humanAnswer) {
         setStatus('Please answer the quick check correctly.', true);
         newHumanCheck();
@@ -245,11 +380,6 @@
         return;
       }
 
-      const name = (form.querySelector('#name')?.value || '').trim();
-      const email = (form.querySelector('#email')?.value || '').trim();
-      const interest = (form.querySelector('#interest')?.value || '').trim();
-      const message = (form.querySelector('#message')?.value || '').trim();
-
       if (humanInput) humanInput.disabled = true;
       if (submitBtn) submitBtn.disabled = true;
       setStatus('', false);
@@ -264,12 +394,13 @@
           },
           body: JSON.stringify({
             access_key: accessKey,
-            subject: `Inquiry from ramyashenoy.art — ${interest || 'Hello'}`,
-            from_name: name || 'Website visitor',
-            name,
-            email,
-            interest,
-            message,
+            subject: `Inquiry from ramyashenoy.art — ${fields.interest}`,
+            from_name: fields.name,
+            name: fields.name,
+            email: fields.email,
+            interest: fields.interest,
+            message: fields.message,
+            replyto: fields.email,
             botcheck: '',
           }),
         });
